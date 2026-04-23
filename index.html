@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soham Raut — Quant Researcher</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --accent:#00ff9d;
+    --accent2:#0af;
+    --dark:#040810;
+    --card:#0a0f1a;
+    --border:rgba(0,255,157,0.15);
+    --text:#e8f4f0;
+    --muted:#5a7a6e;
+  }
+  html,body{width:100%;overflow-x:hidden;background:var(--dark);color:var(--text);font-family:'DM Sans',sans-serif}
+  #bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:1.2rem 3rem;border-bottom:0.5px solid var(--border);backdrop-filter:blur(12px);background:rgba(4,8,16,0.7)}
+  .nav-logo{font-family:'Space Mono',monospace;font-size:13px;color:var(--accent);letter-spacing:0.1em}
+  .nav-links{display:flex;gap:2rem}
+  .nav-links a{font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color 0.2s}
+  .nav-links a:hover{color:var(--accent)}
+  .nav-cta{font-family:'Space Mono',monospace;font-size:11px;padding:8px 18px;border:0.5px solid var(--accent);color:var(--accent);text-decoration:none;letter-spacing:0.1em;transition:all 0.2s}
+  .nav-cta:hover{background:var(--accent);color:var(--dark)}
+
+  /* HERO */
+  #hero{position:relative;z-index:10;min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:0 3rem;gap:3rem;padding-top:80px}
+  .hero-left{display:flex;flex-direction:column;gap:1.5rem}
+  .hero-tag{display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:0.15em;color:var(--accent);text-transform:uppercase}
+  .hero-tag::before{content:'';width:24px;height:1px;background:var(--accent)}
+  h1{font-family:'Space Mono',monospace;font-size:clamp(2rem,4vw,3.2rem);font-weight:700;line-height:1.1;color:#fff}
+  h1 span{color:var(--accent)}
+  .hero-sub{font-size:15px;line-height:1.7;color:var(--muted);max-width:440px}
+  .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:0.5rem}
+  .stat{padding:1rem;border:0.5px solid var(--border);background:rgba(10,15,26,0.8)}
+  .stat-num{font-family:'Space Mono',monospace;font-size:1.4rem;color:var(--accent);font-weight:700}
+  .stat-label{font-size:11px;color:var(--muted);letter-spacing:0.08em;margin-top:4px}
+  .hero-btns{display:flex;gap:1rem;margin-top:0.5rem}
+  .btn-primary{font-family:'Space Mono',monospace;font-size:12px;padding:12px 24px;background:var(--accent);color:var(--dark);letter-spacing:0.1em;cursor:pointer;border:none;text-transform:uppercase;transition:opacity 0.2s}
+  .btn-primary:hover{opacity:0.85}
+  .btn-secondary{font-family:'Space Mono',monospace;font-size:12px;padding:12px 24px;border:0.5px solid var(--border);color:var(--text);background:transparent;letter-spacing:0.1em;cursor:pointer;text-transform:uppercase;transition:all 0.2s}
+  .btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* HERO IMAGE */
+  .hero-right{position:relative;display:flex;justify-content:center;align-items:flex-end;height:80vh}
+  .img-frame{position:relative;width:100%;max-width:480px;height:100%}
+  .img-frame img{width:100%;height:100%;object-fit:cover;object-position:center top;filter:contrast(1.05) saturate(0.9)}
+  .img-overlay{position:absolute;inset:0;background:linear-gradient(to top,var(--dark) 0%,transparent 40%)}
+  .img-border{position:absolute;top:16px;left:16px;right:-16px;bottom:-16px;border:0.5px solid var(--border);z-index:-1}
+  .ticker-bar{position:absolute;bottom:0;left:0;right:0;padding:12px 16px;background:rgba(4,8,16,0.9);border-top:0.5px solid var(--border);display:flex;gap:1.5rem;overflow:hidden}
+  .ticker-item{display:flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:10px;white-space:nowrap;flex-shrink:0}
+  .ticker-item .sym{color:var(--muted)}
+  .ticker-item .val{color:#fff}
+  .ticker-item .chg{font-size:10px}
+  .up{color:var(--accent)}
+  .down{color:#ff4d6d}
+
+  /* FLOATING CARDS */
+  .float-card{position:absolute;background:rgba(4,8,16,0.92);border:0.5px solid var(--border);padding:12px 16px;backdrop-filter:blur(8px);z-index:20}
+  .float-card.top-left{top:15%;left:-5%}
+  .float-card.mid-right{top:45%;right:-8%}
+  .float-card .fc-label{font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px}
+  .float-card .fc-val{font-family:'Space Mono',monospace;font-size:1.1rem;color:var(--accent);font-weight:700}
+  .float-card .fc-sub{font-size:10px;color:var(--muted);margin-top:2px}
+  .pulse-dot{width:6px;height:6px;background:var(--accent);border-radius:50%;display:inline-block;margin-right:6px;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.7)}}
+
+  /* SECTIONS */
+  section{position:relative;z-index:10;padding:5rem 3rem}
+  .section-label{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:0.2em;color:var(--accent);text-transform:uppercase;margin-bottom:1rem;display:flex;align-items:center;gap:12px}
+  .section-label::after{content:'';flex:1;height:0.5px;background:var(--border)}
+  h2{font-family:'Space Mono',monospace;font-size:clamp(1.4rem,3vw,2rem);color:#fff;margin-bottom:2.5rem;font-weight:700}
+
+  /* ABOUT */
+  #about{background:rgba(10,15,26,0.6)}
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start}
+  .about-text p{font-size:15px;line-height:1.8;color:var(--muted);margin-bottom:1rem}
+  .about-text p strong{color:var(--text)}
+  .skill-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .skill-item{padding:12px 16px;border:0.5px solid var(--border);background:rgba(4,8,16,0.6)}
+  .skill-name{font-family:'Space Mono',monospace;font-size:11px;color:var(--text);margin-bottom:8px}
+  .skill-bar{height:2px;background:rgba(0,255,157,0.15);position:relative}
+  .skill-fill{height:100%;background:var(--accent);transition:width 1s ease}
+
+  /* ALPHA PROJECTS */
+  #projects .projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+  .project-card{background:var(--card);border:0.5px solid var(--border);padding:1.5rem;transition:border-color 0.2s,transform 0.2s;cursor:pointer}
+  .project-card:hover{border-color:var(--accent);transform:translateY(-4px)}
+  .proj-tag{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:0.15em;color:var(--accent);text-transform:uppercase;margin-bottom:1rem;opacity:0.7}
+  .proj-title{font-family:'Space Mono',monospace;font-size:14px;color:#fff;margin-bottom:0.75rem;line-height:1.4}
+  .proj-desc{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:1.25rem}
+  .proj-metrics{display:flex;gap:1rem;flex-wrap:wrap}
+  .metric{font-family:'Space Mono',monospace;font-size:10px;padding:4px 8px;border:0.5px solid var(--border);color:var(--accent)}
+
+  /* CERTIFICATIONS */
+  #certifications{background:rgba(10,15,26,0.4)}
+  .cert-list{display:flex;flex-direction:column;gap:1px;border:0.5px solid var(--border)}
+  .cert-row{display:grid;grid-template-columns:2fr 1fr 1fr;align-items:center;padding:1.25rem 1.5rem;background:var(--card);transition:background 0.2s}
+  .cert-row:hover{background:rgba(0,255,157,0.04)}
+  .cert-name{font-size:14px;color:#fff}
+  .cert-org{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted)}
+  .cert-year{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);text-align:center}
+  .cert-status{font-family:'Space Mono',monospace;font-size:10px;padding:4px 10px;text-align:center;letter-spacing:0.1em}
+  .status-target{border:0.5px solid rgba(0,170,255,0.3);color:var(--accent2)}
+  .status-wip{border:0.5px solid rgba(0,255,157,0.3);color:var(--accent)}
+
+  /* ROADMAP */
+  #roadmap .timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+  .timeline::before{content:'';position:absolute;top:32px;left:5%;right:5%;height:0.5px;background:var(--border)}
+  .tl-item{padding:1.5rem 1rem;padding-top:4rem;position:relative;border:0.5px solid var(--border);margin:0 -0.5px}
+  .tl-dot{position:absolute;top:24px;left:50%;transform:translate(-50%,-50%);width:16px;height:16px;background:var(--dark);border:1.5px solid var(--accent);z-index:2}
+  .tl-item.active .tl-dot{background:var(--accent)}
+  .tl-year{font-family:'Space Mono',monospace;font-size:11px;color:var(--accent);margin-bottom:0.75rem}
+  .tl-heading{font-size:13px;color:#fff;font-weight:500;margin-bottom:0.5rem}
+  .tl-detail{font-size:12px;color:var(--muted);line-height:1.6}
+
+  /* CONTACT */
+  #contact{border-top:0.5px solid var(--border)}
+  .contact-inner{max-width:600px;margin:0 auto;text-align:center}
+  .contact-inner p{font-size:15px;color:var(--muted);margin-bottom:2rem;line-height:1.7}
+  .contact-email{font-family:'Space Mono',monospace;font-size:13px;color:var(--accent);margin-bottom:2rem;display:block}
+  .social-row{display:flex;justify-content:center;gap:1rem;margin-bottom:3rem}
+  .social-link{font-family:'Space Mono',monospace;font-size:11px;padding:10px 20px;border:0.5px solid var(--border);color:var(--muted);text-decoration:none;letter-spacing:0.1em;transition:all 0.2s}
+  .social-link:hover{border-color:var(--accent);color:var(--accent)}
+  footer{text-align:center;padding:1.5rem 3rem;border-top:0.5px solid var(--border);font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.1em}
+
+  /* ANIMATIONS */
+  .fade-in{opacity:0;transform:translateY(20px);transition:opacity 0.7s ease,transform 0.7s ease}
+  .fade-in.visible{opacity:1;transform:none}
+  @keyframes slideIn{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+  .hero-left>*{animation:slideIn 0.7s ease both}
+  .hero-left>*:nth-child(1){animation-delay:0.1s}
+  .hero-left>*:nth-child(2){animation-delay:0.2s}
+  .hero-left>*:nth-child(3){animation-delay:0.3s}
+  .hero-left>*:nth-child(4){animation-delay:0.4s}
+  .hero-left>*:nth-child(5){animation-delay:0.5s}
+  .hero-right{animation:slideIn 0.9s 0.3s ease both}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<nav>
+  <div class="nav-logo">SR // QUANT</div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#projects">Alpha</a>
+    <a href="#certifications">Certs</a>
+    <a href="#roadmap">Roadmap</a>
+  </div>
+  <a href="#contact" class="nav-cta">Hire Me</a>
+</nav>
+
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-tag">Quantitative Researcher</div>
+    <h1>Soham<br><span>Raut.</span></h1>
+    <p class="hero-sub">Building alpha engines, automated trading systems, and institutional-grade market analysis tools. LPU CSE '28 → Prop Trading → Fintech Founder.</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">50+</div>
+        <div class="stat-label">Alphas Authored</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">3.8</div>
+        <div class="stat-label">Peak Sharpe</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">Gold</div>
+        <div class="stat-label">WQ Brain Rank</div>
+      </div>
+    </div>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'})">View Alpha Work</button>
+      <button class="btn-secondary" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Get In Touch</button>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="img-frame">
+      <img src="/api/placeholder/480/640" alt="Soham Raut" id="hero-img">
+      <div class="img-overlay"></div>
+      <div class="img-border"></div>
+
+      <div class="float-card top-left">
+        <div class="fc-label"><span class="pulse-dot"></span>Live Signal</div>
+        <div class="fc-val">XAUUSD</div>
+        <div class="fc-sub up">▲ Long — OB Confluence</div>
+      </div>
+
+      <div class="float-card mid-right">
+        <div class="fc-label">Sharpe Ratio</div>
+        <div class="fc-val">3.82</div>
+        <div class="fc-sub up">+0.4 this quarter</div>
+      </div>
+
+      <div class="ticker-bar" id="ticker"></div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="section-label">01 — Profile</div>
+  <div class="about-grid">
+    <div class="about-text fade-in">
+      <h2>Alpha-first.<br>Systems-driven.</h2>
+      <p>First-year B.Tech CSE student at <strong>Lovely Professional University</strong>, building toward a Quant Researcher role at a top prop trading firm through a relentless self-study and competition track.</p>
+      <p>Active competitor in the <strong>WorldQuant Brain IQC</strong>, iterating on VWAP mean reversion alphas and cross-sectional momentum signals. Parallel track: building production-grade trading infrastructure including MQL5 Expert Advisors for XAUUSD, pairs trading engines, and the SpendSync fintech platform.</p>
+      <p>Self-taught since 9th grade — HTML/CSS/JS, Python, C/C++, SQL, MQL5. The goal is simple: <strong>found a fintech startup</strong> by graduation that makes institutional-grade quant tools accessible.</p>
+    </div>
+    <div class="skill-grid fade-in">
+      <div class="skill-item"><div class="skill-name">Python / NumPy</div><div class="skill-bar"><div class="skill-fill" style="width:88%"></div></div></div>
+      <div class="skill-item"><div class="skill-name">Alpha Research</div><div class="skill-bar"><div class="skill-fill" style="width:75%"></div></div></div>
+      <div class="skill-item"><div class="skill-name">MQL5 / MT5</div><div class="skill-bar"><div class="skill-fill" style="width:80%"></div></div></div>
+      <div class="skill-item"><div class="skill-name">C / C++</div><div class="skill-bar"><div class="skill-fill" style="width:65%"></div></div></div>
+      <div class="skill-item"><div class="skill-name">SQL / Analytics</div><div class="skill-bar"><div class="skill-fill" style="width:78%"></div></div></div>
+      <div class="skill-item"><div class="skill-name">React / Next.js</div><div class="skill-bar"><div class="skill-fill" style="width:82%"></div></div></div>
+      <div class="skill-item"><div class="skill-name">ICT / SMC Method</div><div class="skill-bar"><div class="skill-fill" style="width:90%"></div></div></div>
+      <div class="skill-item"><div class="skill-name">ML / Scikit-learn</div><div class="skill-bar"><div class="skill-fill" style="width:60%"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="section-label">02 — Alpha Work</div>
+  <h2>Research &amp; Systems.</h2>
+  <div class="projects-grid fade-in">
+    <div class="project-card">
+      <div class="proj-tag">Quant Research</div>
+      <div class="proj-title">VWAP Mean Reversion Alpha</div>
+      <div class="proj-desc">Cross-sectional mean reversion signal using intraday VWAP deviation. Deployed on WorldQuant Brain WebSim across equity universe. Iterating on fitness threshold optimisation.</div>
+      <div class="proj-metrics"><span class="metric">Brain IQC</span><span class="metric">Equity</span><span class="metric">IR: 1.6</span></div>
+    </div>
+    <div class="project-card">
+      <div class="proj-tag">Algo Trading</div>
+      <div class="proj-title">ICT Order Block EA — XAUUSD</div>
+      <div class="proj-desc">MQL5 Expert Advisor for MT5 trading Gold via ICT Order Block + SMC confluence detection. Multi-timeframe OB validation with dynamic lot sizing and risk management.</div>
+      <div class="proj-metrics"><span class="metric">MQL5</span><span class="metric">XAUUSD</span><span class="metric">MT5</span></div>
+    </div>
+    <div class="project-card">
+      <div class="proj-tag">Statistical Arb</div>
+      <div class="proj-title">Pairs Trading Engine</div>
+      <div class="proj-desc">Python-based cointegration engine using Engle-Granger ADF tests and rolling z-score signals. Backtested on Nifty 50 universe, extendable to Forex pairs.</div>
+      <div class="proj-metrics"><span class="metric">Python</span><span class="metric">Nifty 50</span><span class="metric">ADF Test</span></div>
+    </div>
+    <div class="project-card">
+      <div class="proj-tag">Fintech SaaS</div>
+      <div class="proj-title">SpendSync — Finance Platform</div>
+      <div class="proj-desc">Full-stack personal finance web app replacing spreadsheet-based tracking. AI-powered categorisation, anomaly detection, and forecast reports. Built on Next.js + Supabase + Vercel.</div>
+      <div class="proj-metrics"><span class="metric">Next.js</span><span class="metric">Supabase</span><span class="metric">Vercel</span></div>
+    </div>
+    <div class="project-card">
+      <div class="proj-tag">Infrastructure</div>
+      <div class="proj-title">FlowCopy Trade Copier</div>
+      <div class="proj-desc">React-based dashboard for Raspberry Pi trade copier infrastructure. Syncs signals across multiple prop firm accounts. MT5 under Wine on macOS with real-time PnL tracking.</div>
+      <div class="proj-metrics"><span class="metric">React</span><span class="metric">Raspberry Pi</span><span class="metric">MT5 API</span></div>
+    </div>
+    <div class="project-card">
+      <div class="proj-tag">Order Flow</div>
+      <div class="proj-title">NQ Futures Orderflow System</div>
+      <div class="proj-desc">Footprint chart-based CVD analysis for NQ Futures on ATAS platform. Databento tick data integration. ICT kill zone confluence with volume imbalance detection.</div>
+      <div class="proj-metrics"><span class="metric">ATAS</span><span class="metric">Databento</span><span class="metric">NQ / MNQ</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="certifications">
+  <div class="section-label">03 — Credentials</div>
+  <h2>Certification Track.</h2>
+  <div class="cert-list fade-in">
+    <div class="cert-row" style="background:rgba(0,255,157,0.05);border-bottom:0.5px solid var(--border)">
+      <div><div class="cert-name">WorldQuant Brain — Gold Rank</div><div class="cert-org">WorldQuant LLC</div></div>
+      <div class="cert-year">2026</div>
+      <div><span class="cert-status status-wip">IN PROGRESS</span></div>
+    </div>
+    <div class="cert-row" style="border-bottom:0.5px solid var(--border)">
+      <div><div class="cert-name">Bloomberg Market Concepts (BMC)</div><div class="cert-org">Bloomberg LP</div></div>
+      <div class="cert-year">2025</div>
+      <div><span class="cert-status status-target">TARGET</span></div>
+    </div>
+    <div class="cert-row" style="border-bottom:0.5px solid var(--border)">
+      <div><div class="cert-name">Certificate in Quantitative Finance (CQF)</div><div class="cert-org">Fitch Learning</div></div>
+      <div class="cert-year">2027</div>
+      <div><span class="cert-status status-target">TARGET</span></div>
+    </div>
+    <div class="cert-row" style="border-bottom:0.5px solid var(--border)">
+      <div><div class="cert-name">AWS Certified ML — Specialty</div><div class="cert-org">Amazon Web Services</div></div>
+      <div class="cert-year">2026</div>
+      <div><span class="cert-status status-target">TARGET</span></div>
+    </div>
+    <div class="cert-row">
+      <div><div class="cert-name">WorldQuant Brain — Master Rank</div><div class="cert-org">WorldQuant LLC</div></div>
+      <div class="cert-year">2027</div>
+      <div><span class="cert-status status-target">TARGET</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="section-label">04 — 4-Year Plan</div>
+  <h2>The Roadmap.</h2>
+  <div class="timeline fade-in">
+    <div class="tl-item active">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2024 — 25</div>
+      <div class="tl-heading">Foundation</div>
+      <div class="tl-detail">Python, SQL, C, React. WorldQuant IQC entry. SpendSync launch. First prop firm alpha.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2025 — 26</div>
+      <div class="tl-heading">Acceleration</div>
+      <div class="tl-detail">Advanced ML, MQL5 EAs in production. AWS/GCP certs. BMC. WorldQuant Silver → Gold.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2026 — 27</div>
+      <div class="tl-heading">Research Grade</div>
+      <div class="tl-detail">Low-latency C++, stochastic calculus. CQF enrolment. Internship at prop firm. QuantSignals SaaS launch.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2027 — 28</div>
+      <div class="tl-heading">Founder Mode</div>
+      <div class="tl-detail">CQF complete. WQ Master. Thesis published. Full-time quant role secured. Fintech startup founded.</div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="contact-inner fade-in">
+    <div class="section-label" style="justify-content:center">05 — Contact</div>
+    <h2>Let's Build Alpha Together.</h2>
+    <p>Open to quant research collaborations, prop firm opportunities, and fintech projects. Currently competing in WorldQuant IQC — always interested in discussing alpha ideas.</p>
+    <a href="mailto:connect.sohamraut@outlook.com" class="contact-email">connect.sohamraut@outlook.com</a>
+    <div class="social-row">
+      <a href="https://www.linkedin.com/in/itzsoham/" class="social-link" target="_blank">LinkedIn</a>
+      <a href="#" class="social-link">GitHub</a>
+      <a href="#" class="social-link">WorldQuant Brain</a>
+    </div>
+  </div>
+</section>
+
+<footer>© 2025 Soham Raut — Quant Researcher &amp; Algo Systems Developer — LPU CSE '28</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// --- Load hero image ---
+const heroImg = document.getElementById('hero-img');
+heroImg.src = '/mnt/user-data/uploads/wmremove-transformed__1_.png';
+heroImg.onerror = () => { heroImg.style.display = 'none'; };
+
+// --- Three.js background ---
+const canvas = document.getElementById('bg-canvas');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 1000);
+camera.position.z = 30;
+
+// Particle grid — floating data points
+const count = 1800;
+const geo = new THREE.BufferGeometry();
+const pos = new Float32Array(count * 3);
+const sizes = new Float32Array(count);
+for(let i = 0; i < count; i++){
+  pos[i*3]   = (Math.random()-0.5)*100;
+  pos[i*3+1] = (Math.random()-0.5)*60;
+  pos[i*3+2] = (Math.random()-0.5)*60;
+  sizes[i] = Math.random() * 2 + 0.5;
+}
+geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+geo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+const mat = new THREE.PointsMaterial({
+  color: 0x00ff9d, size: 0.15, transparent:true, opacity:0.35, sizeAttenuation:true
+});
+const particles = new THREE.Points(geo, mat);
+scene.add(particles);
+
+// Connecting lines — like a neural/grid network
+const lineMat = new THREE.LineBasicMaterial({color:0x00ff9d, transparent:true, opacity:0.06});
+for(let i=0;i<40;i++){
+  const pts=[];
+  const x=(Math.random()-0.5)*100;
+  const y=(Math.random()-0.5)*60;
+  pts.push(new THREE.Vector3(x,y,(Math.random()-0.5)*60));
+  pts.push(new THREE.Vector3(x+(Math.random()-0.5)*20,y+(Math.random()-0.5)*20,(Math.random()-0.5)*60));
+  const lg=new THREE.BufferGeometry().setFromPoints(pts);
+  scene.add(new THREE.Line(lg,lineMat));
+}
+
+// Floating candlesticks (box geometry)
+const bullMat = new THREE.MeshBasicMaterial({color:0x00ff9d, transparent:true, opacity:0.25, wireframe:true});
+const bearMat = new THREE.MeshBasicMaterial({color:0xff4d6d, transparent:true, opacity:0.2, wireframe:true});
+const candles = [];
+for(let i=0;i<18;i++){
+  const h = Math.random()*4+1;
+  const g = new THREE.BoxGeometry(0.4, h, 0.4);
+  const m = new THREE.Mesh(g, Math.random()>0.5?bullMat:bearMat);
+  m.position.set((Math.random()-0.5)*80,(Math.random()-0.5)*40,(Math.random()-0.5)*30);
+  m.rotation.set(Math.random(),Math.random(),Math.random());
+  scene.add(m);
+  candles.push({mesh:m, speed:Math.random()*0.003+0.001, drift:Math.random()*0.005});
+}
+
+let mouse = {x:0, y:0};
+document.addEventListener('mousemove', e=>{
+  mouse.x = (e.clientX/window.innerWidth - 0.5)*0.5;
+  mouse.y = (e.clientY/window.innerHeight - 0.5)*0.5;
+});
+
+window.addEventListener('resize',()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+let t=0;
+function animate(){
+  requestAnimationFrame(animate);
+  t+=0.005;
+  particles.rotation.y = t*0.03 + mouse.x*0.3;
+  particles.rotation.x = mouse.y*0.2;
+  candles.forEach(c=>{
+    c.mesh.rotation.y += c.speed;
+    c.mesh.rotation.x += c.drift;
+    c.mesh.position.y += Math.sin(t + c.speed*100)*0.005;
+  });
+  renderer.render(scene, camera);
+}
+animate();
+
+// --- Ticker ---
+const tickers = [
+  {sym:'XAUUSD', val:'2,341.50', chg:'+0.42%', up:true},
+  {sym:'GBPUSD', val:'1.2718',   chg:'-0.11%', up:false},
+  {sym:'NQ',     val:'21,840',   chg:'+0.87%', up:true},
+  {sym:'CHFJPY', val:'171.24',   chg:'+0.23%', up:true},
+  {sym:'BTCUSD', val:'67,200',   chg:'-1.2%',  up:false},
+  {sym:'SPX',    val:'5,248',    chg:'+0.31%', up:true},
+];
+const tickerEl = document.getElementById('ticker');
+tickers.forEach(t=>{
+  const el = document.createElement('div');
+  el.className='ticker-item';
+  el.innerHTML=`<span class="sym">${t.sym}</span><span class="val">${t.val}</span><span class="chg ${t.up?'up':'down'}">${t.chg}</span>`;
+  tickerEl.appendChild(el);
+});
+
+// --- Scroll reveal ---
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.15});
+document.querySelectorAll('.fade-in').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
